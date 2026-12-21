@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#fafafa" />
+
+    <!-- PWA & Favicons -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/flower/default/24px.svg" />
+
+    <!-- SEO Meta Tags -->
+    <title>FloraCode — Цифровой переводчик языка цветов</title>
+    <meta name="description" content="Цифровой флорист и переводчик языка цветов: перевод текстовых смыслов в метафорические цветочные композиции с учётом коннотаций и дефиниций." />
+    <meta property="og:title" content="FloraCode — Цифровой переводчик языка цветов" />
+    <meta property="og:description" content="Цифровой флорист и переводчик языка цветов: семантический разбор посланий, сборка букетов и студийные натюрморты." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Fragment+Mono&family=Fraunces:opsz,wght@9..144,300..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Fraunces"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+              text: ['"Fraunces"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+              editorial: ['"Fraunces"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+              logo: ['"Fraunces"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+              accent: ['"Instrument Serif"', '"Cormorant Garamond"', 'serif'],
+              serif: ['"Fraunces"', '"Cormorant Garamond"', 'Georgia', 'serif'],
+              mono: ['"Fragment Mono"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
+              ui: ['"SF Pro Display"', '-apple-system', 'BlinkMacSystemFont', '"Helvetica Neue"', 'sans-serif'],
+              sans: ['"SF Pro Display"', '-apple-system', 'BlinkMacSystemFont', '"Helvetica Neue"', 'sans-serif'],
+            },
+            colors: {
+              paper: {
+                DEFAULT: '#fafafa',
+                stage: '#ededed',
+                tile: '#f1f1f1',
+                surface: '#ffffff',
+                border: '#d3d3d3',
+                ink: '#1b1b1b',
+              },
+              archive: {
+                canvas: '#fafafa',
+                surface: '#ffffff',
+                subtle: '#f1f1f1',
+                line: 'rgba(0, 0, 0, 0.1)',
+                ink: '#000000',
+                muted: 'rgba(0, 0, 0, 0.56)',
+                accent: '#1b1b1b',
+                accentHover: '#000000',
+                stone: 'rgba(0, 0, 0, 0.44)',
+              },
+              flora: {
+                dark: '#1b1b1b',
+                green: '#1b1b1b',
+                light: '#f1f1f1',
+                accent: '#000000',
+                red: '#8F2D2D',
+                yellow: '#C99E3D',
+              }
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      html {
+        background: #fafafa;
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: #fafafa;
+        color: #000000;
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+        font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      #root {
+        min-height: 100%;
+        height: auto;
+        overflow: visible;
+      }
+
+      /* Animated inline SVGs (components/InlineSvg.tsx). Every shape carries its own start
+         offset in --fx-at; the wrapper adds --fx-delay and toggles .is-drawn. */
+      .fx-svg {
+        pointer-events: none;
+      }
+
+      .fx-svg > svg {
+        display: block;
+      }
+
+      .fx-svg .fx-draw {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 0.5s ease-in;
+      }
+
+      .fx-svg.is-drawn .fx-draw {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--fx-delay, 0s) + var(--fx-at, 0s));
+      }
+
+      .fx-svg .fx-bar {
+        opacity: 0;
+        transform: scaleY(0);
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          transform 0.4s ease-in,
+          opacity 0.4s ease-in;
+      }
+
+      .fx-svg.is-drawn .fx-bar {
+        opacity: 1;
+        transform: scaleY(1);
+        transition:
+          transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--fx-delay, 0s) + var(--fx-at, 0s)),
+          opacity 0.4s ease-out calc(var(--fx-delay, 0s) + var(--fx-at, 0s));
+      }
+
+      .fx-svg.is-live.is-drawn .fx-bar {
+        animation: fx-level var(--fx-pace, 0.7s) ease-in-out calc(var(--fx-delay, 0s) + var(--fx-at, 0s) + 0.7s) infinite alternate;
+      }
+
+      .fx-svg.is-grounded .fx-bar {
+        transform-origin: bottom;
+      }
+
+      .fx-svg.is-paused * {
+        animation-play-state: paused !important;
+      }
+
+      @keyframes fx-level {
+        0% {
+          transform: scaleY(1);
+        }
+        100% {
+          transform: scaleY(var(--fx-low, 0.5));
+        }
+      }
+
+      /* Interactive grid cells (ContactFooter): cell lights up instantly on enter and fades out
+         over 1.4s after leave, leaving a trail; its botanical glyph drifts up and melts away. */
+      .grid-cell {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgb(0 0 0 / 0);
+        transition: background-color 1.4s ease-out;
+      }
+
+      .grid-cell:hover {
+        background-color: rgb(0 0 0 / 0.045);
+        transition-duration: 0.08s;
+      }
+
+      .grid-note {
+        font-size: 18px;
+        line-height: 1;
+        color: rgb(0 0 0 / 0.48);
+        opacity: 0;
+        transform: translateY(-16px) scale(0.85);
+        transition:
+          opacity 1.2s ease-out,
+          transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+      }
+
+      .grid-cell:hover .grid-note {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 0.12s ease-out,
+          transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      /* Comet pulse traveling along selected grid lines */
+      .fx-svg .fx-comet {
+        stroke-dasharray: 0.12 1;
+        stroke-dashoffset: 0.12;
+        stroke-opacity: 0;
+      }
+
+      .fx-svg.is-drawn .fx-comet {
+        animation: fx-comet 7s linear calc(2.4s + var(--fx-at, 0s)) infinite;
+      }
+
+      @keyframes fx-comet {
+        0% {
+          stroke-dashoffset: 0.12;
+          stroke-opacity: 0;
+        }
+        6% {
+          stroke-opacity: 0.32;
+        }
+        38% {
+          stroke-opacity: 0.32;
+        }
+        45%,
+        100% {
+          stroke-dashoffset: -1;
+          stroke-opacity: 0;
+        }
+      }
+
+      .page-enter {
+        animation: editorialReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes editorialReveal {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .editorial-scroll::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      .editorial-scroll::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.18);
+        border-radius: 3px;
+      }
+      .editorial-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type="range"].archive-range {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 1px;
+        background: rgba(0, 0, 0, 0.25);
+        outline: none;
+      }
+      input[type="range"].archive-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 0;
+        background: #000000;
+        border: 1px solid #000000;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      input[type="range"].archive-range::-webkit-slider-thumb:hover {
+        transform: scale(1.15);
+      }
+      input[type="range"].archive-range::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 0;
+        background: #000000;
+        border: 1px solid #000000;
+        cursor: pointer;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fx-svg .fx-draw,
+        .fx-svg .fx-bar {
+          stroke-dashoffset: 0;
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+
+        .fx-svg.is-drawn .fx-comet,
+        .fx-svg.is-live.is-drawn .fx-bar {
+          animation: none;
+        }
+
+        .grid-note {
+          display: none;
+        }
+
+        .page-enter {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      window.addEventListener('load', () => {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      });
+    </script>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

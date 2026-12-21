@@ -1,0 +1,6 @@
+{
+  "name": "Сайт Говорящий букет",
+  "description": "Цифровой флорист и переводчик языка цветов, превращающий текстовые сообщения в цветочные композиции на основе семантических правил.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
